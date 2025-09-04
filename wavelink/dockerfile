@@ -1,0 +1,36 @@
+ARG BUN_TAG=latest
+FROM oven/bun:${BUN_TAG} AS base
+WORKDIR /app
+
+FROM base AS deps
+
+COPY package.json ./
+COPY bun.lock* bun.lockb* ./
+
+RUN if [ -f bun.lock ] || [ -f bun.lockb ]; then bun install --frozen-lockfile; else bun install; fi
+
+RUN if [ -f prisma/schema.prisma ]; then bunx prisma generate; else echo "No Prisma schema"; fi
+
+# Build
+FROM base AS builder
+ENV NODE_ENV=production
+COPY --from=deps /app/node_modules ./node_modules
+COPY . .
+
+RUN bun run build
+
+# Runtime
+FROM base AS runner
+WORKDIR /app
+ENV NODE_ENV=production \
+    HOSTNAME=0.0.0.0 \
+    PORT=3000
+
+USER bun
+
+COPY --from=builder --chown=bun:bun /app/public ./public
+COPY --from=builder --chown=bun:bun /app/.next/standalone ./
+COPY --from=builder --chown=bun:bun /app/.next/static ./.next/static
+
+EXPOSE 3000
+CMD ["bun", "server.js"]

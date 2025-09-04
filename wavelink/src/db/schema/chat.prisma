@@ -1,0 +1,12 @@
+model Chat {
+  id String @id @default(uuid())
+
+  name String
+
+  botId String
+  bot   Bot    @relation(fields: [botId], references: [id], onDelete: Cascade)
+
+  interactions Interaction[]
+
+  createdAt DateTime @default(now())
+}

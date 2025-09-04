@@ -1,0 +1,11 @@
+model Interaction {
+  id String @id @default(uuid())
+
+  query    String
+  response String
+
+  chatId String
+  chat   Chat   @relation(fields: [chatId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+}

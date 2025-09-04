@@ -1,0 +1,21 @@
+enum BotStatus {
+  PENDING
+  FAILED
+  GENERATED
+}
+
+model Bot {
+  id String @id @default(uuid())
+
+  name   String
+  url    String
+  status BotStatus @default(PENDING)
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  chats Chat[]
+
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+}
